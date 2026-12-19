@@ -19,6 +19,11 @@ The iPhone Today and Inbox home-screen widgets SHALL offer Small, Medium and Lar
 - **WHEN** a person chooses the “Today: More” widget
 - **THEN** the Small widget hides the Today header and shows up to four task titles
 
+#### Scenario: Compact task lists keep their margin
+
+- **WHEN** a Small Today, Inbox or Today: More widget shows tasks of different lengths
+- **THEN** the leading edge stays at the system content inset, and the overflow count starts in the same column as the task titles
+
 #### Scenario: Locked widgets show counts only
 
 - **WHEN** the publication is locked
