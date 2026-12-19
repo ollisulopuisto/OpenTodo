@@ -297,6 +297,9 @@ struct WidgetBackground: ViewModifier {
 private struct CompactTaskWidget: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    private static let priorityWidth: CGFloat = 2
+    private static let prioritySpacing: CGFloat = 5
+
     let title: LocalizedStringKey
     let empty: LocalizedStringKey
     let destination: URL?
@@ -326,10 +329,10 @@ private struct CompactTaskWidget: View {
                 Text(empty).font(.caption).foregroundStyle(.secondary)
             } else {
                 ForEach(shown, id: \.id) { task in
-                    HStack(alignment: .top, spacing: 5) {
+                    HStack(alignment: .top, spacing: Self.prioritySpacing) {
                         Capsule()
                             .fill(PriorityColour.of(task.priority))
-                            .frame(width: 2, height: 10)
+                            .frame(width: Self.priorityWidth, height: 10)
                             .padding(.top, 2)
                             .accessibilityHidden(true)
                         Text(task.title ?? "Task")
@@ -339,10 +342,13 @@ private struct CompactTaskWidget: View {
                 }
                 if count > shown.count {
                     Text("\(count - shown.count) more").font(.caption2).foregroundStyle(.secondary)
+                        .padding(.leading, Self.priorityWidth + Self.prioritySpacing)
                 }
             }
             Spacer(minLength: 0)
         }
+        // Without a header Spacer, the list can otherwise shrink to the longest title.
+        .frame(maxWidth: .infinity, alignment: .leading)
         .modifier(WidgetBackground())
         .widgetURL(destination)
     }
