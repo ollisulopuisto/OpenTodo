@@ -902,6 +902,36 @@ describe('local read errors', () => {
   })
 })
 
+describe('retaining queued edits after an initial local read failure', () => {
+  it.each(['outbox count', 'held queue metadata'] as const)('%s: reports failure and retries the same edits', async (read) => {
+    await mutate('task', 't1', { title: 'Renamed offline', priority: 2 })
+    await setMeta('cursor', 3)
+    const before = await db.outbox.toArray()
+    expect(before).toHaveLength(2)
+    const fault = new Error('IndexedDB read failed')
+    if (read === 'outbox count') {
+      vi.spyOn(db.outbox, 'count').mockRejectedValueOnce(fault)
+    } else {
+      vi.spyOn(db.meta, 'get').mockRejectedValueOnce(fault)
+    }
+
+    await expect(syncNow()).resolves.toBeUndefined()
+    expect(syncSnapshot()).toMatchObject({ state: 'error', error: fault.message })
+    expect(syncCalls).not.toHaveBeenCalled()
+    expect(await db.outbox.toArray()).toEqual(before)
+    expect(await getMeta('cursor', -1)).toBe(3)
+
+    await syncNow()
+    expect(syncCalls).toHaveBeenCalledTimes(1)
+    const [, cursor, sent] = syncCalls.mock.calls[0] as unknown as [string, number, typeof before]
+    expect(cursor).toBe(3)
+    expect(sent.map(({ id, field, value }) => ({ id, field, value })))
+      .toEqual(before.map(({ id, field, value }) => ({ id, field, value })))
+    expect(await db.outbox.count()).toBe(0)
+    expect(syncSnapshot().state).toBe('idle')
+  })
+})
+
 describe('sign-out during an exchange (client-sync-robustness)', () => {
   it('an exchange still waiting for the server writes nothing after sign-out', async () => {
     await mutate('task', 't1', { title: 'Mine' })
