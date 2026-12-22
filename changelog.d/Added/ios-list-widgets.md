@@ -1,0 +1,1 @@
+- **Your tasks as a list on the iPhone home screen.** Two new small widgets, Today: List and Today: More, show three or four task titles instead of the ring, and the Inbox widget now also comes in small and large.

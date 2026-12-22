@@ -1182,6 +1182,21 @@ test("the service worker lets the server's own pages through", () => {
   assert.match(read('internal/httpapi/app_sign_in.go'), /appSignInPath\s+= "\/app\/sign-in"/)
 })
 
+// ios-list-widgets: the Small lists share one view, and a widget nobody reloads goes stale.
+test('the iPhone list widgets are offered, reloaded and keep their margin', () => {
+  const widget = read('mobile/ios/OpenTodoWidget/TodayWidget.swift')
+  const publication = read('mobile/ios/OpenTodo/WidgetPublication.swift')
+  const bundle = widget.split('struct OpenTodoWidgets: WidgetBundle {')[1]
+  for (const [name, kind] of [['TodayListWidget', 'todayListKind'], ['TodayMoreWidget', 'todayMoreKind']]) {
+    assert.ok(bundle.includes(`${name}()`), `${name} is in the bundle`)
+    assert.ok(widget.includes(`StaticConfiguration(kind: WidgetPublication.${kind},`), `${name} uses its own kind`)
+    assert.ok(publication.includes(`reloadTimelines(ofKind: ${kind})`), `${name} reloads with a publication`)
+  }
+  const compact = widget.split('private struct CompactTaskWidget: View {')[1].split('\n}\n')[0]
+  assert.match(compact, /\.frame\(maxWidth: \.infinity, alignment: \.leading\)\s*\.modifier\(WidgetBackground\(\)\)/, 'the list fills the width, also without a header')
+  assert.match(compact, /\.padding\(\.leading, Self\.priorityWidth \+ Self\.prioritySpacing\)/, 'the count of the rest starts in the titles\' column')
+})
+
 // shell-repairs D8: iOS ends the app at the first Face ID prompt when the usage text is
 // missing, so the key must be in the Info.plist the app ships and in the project file
 // that generates it, with a translation catalog.

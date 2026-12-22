@@ -84,7 +84,9 @@ All eight are in the Shortcuts app, ready to use in your own shortcuts, and any 
 
 On the **Lock Screen**, Today draws your day as a dial: the tasks with a time are dots on a clock face, the next one larger, with the minutes left to it beside it or under it.
 
-**Inbox** lists the tasks in your [Inbox](process-the-inbox.md) in the current workspace the same way, with the same circles; tap outside a task to open the Inbox.
+**Today: List** and **Today: More** are small widgets that show task titles instead of the ring. List has the count and up to three titles; More leaves out the header and shows up to four. Tap either to open Today.
+
+**Inbox** lists the tasks in your [Inbox](process-the-inbox.md) in the current workspace the same way, with the same circles; tap outside a task to open the Inbox. It comes in medium (up to five tasks), large (up to eight) and small, which shows the count and up to three titles without circles.
 
 **Project** (iOS 17 and later) lists one [project's](projects.md) open tasks in its order, or a [saved view's](saved-views.md), with the same circles. Touch and hold the widget, then **Edit Widget**, to pick it; each Project widget keeps its own. Tap outside a task to open the project or the view.
 
