@@ -1163,6 +1163,20 @@ test("the service worker lets the server's own pages through", () => {
   assert.match(read('internal/httpapi/app_sign_in.go'), /appSignInPath\s+= "\/app\/sign-in"/)
 })
 
+// The layout contract shared by Small Today, Today: More and Inbox.
+test('Small iPhone task widgets anchor to the inset and align overflow with titles', () => {
+  const widget = read('mobile/ios/OpenTodoWidget/TodayWidget.swift')
+  const compact = widget.split('private struct CompactTaskWidget: View {')[1].split('\nstruct TodayWidget: Widget {')[0]
+  const body = compact.split('var body: some View {')[1]
+  assert.match(body, /\.frame\(maxWidth: \.infinity, alignment: \.leading\)\s*\.modifier\(WidgetBackground\(\)\)/,
+    'the entire list fills the system content area, including the headerless variant')
+  assert.match(body, /HStack\(alignment: \.top, spacing: Self\.prioritySpacing\)/)
+  assert.match(body, /\.frame\(width: Self\.priorityWidth, height: 10\)/)
+  assert.match(body, /if count > shown\.count \{[\s\S]*?\.padding\(\.leading, Self\.priorityWidth \+ Self\.prioritySpacing\)/,
+    'overflow must skip the same priority marker column and gap as every title')
+  assert.equal((widget.match(/CompactTaskWidget\(title:/g) ?? []).length, 3)
+})
+
 // shell-repairs D8: iOS ends the app at the first Face ID prompt when the usage text is
 // missing, so the key must be in the Info.plist the app ships and in the project file
 // that generates it, with a translation catalog.
